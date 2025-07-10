@@ -413,6 +413,18 @@ const MemoEditor = observer((props: Props) => {
         if (onConfirm) {
           onConfirm(memo.name);
         }
+
+        // Reset visibility to user default after creating a new memo
+        if (!memoName && !parentMemoName) {
+          let defaultVisibility = convertVisibilityFromString(userSetting.memoVisibility);
+          if (workspaceMemoRelatedSetting.disallowPublicVisibility && defaultVisibility === Visibility.PUBLIC) {
+            defaultVisibility = Visibility.PROTECTED;
+          }
+          setState((prevState) => ({
+            ...prevState,
+            memoVisibility: defaultVisibility,
+          }));
+        }
       }
       editorRef.current?.setContent("");
     } catch (error: any) {

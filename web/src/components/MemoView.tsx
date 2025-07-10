@@ -169,13 +169,6 @@ const MemoView: React.FC<Props> = observer((props: Props) => {
         </div>
         <div className="flex flex-row justify-end items-center select-none shrink-0 gap-2">
           <div className="w-auto invisible group-hover:visible flex flex-row justify-between items-center gap-2">
-            {props.showVisibility && memo.visibility !== Visibility.PRIVATE && (
-              <Tooltip title={t(`memo.visibility.${convertVisibilityToString(memo.visibility).toLowerCase()}` as any)} placement="top">
-                <span className="flex justify-center items-center hover:opacity-70">
-                  <VisibilityIcon visibility={memo.visibility} />
-                </span>
-              </Tooltip>
-            )}
             {currentUser && !isArchived && <ReactionSelector className="border-none w-auto h-auto" memo={memo} />}
           </div>
           {!isInMemoDetailPage && (workspaceMemoRelatedSetting.enableComment || commentAmount > 0) && (
@@ -205,6 +198,13 @@ const MemoView: React.FC<Props> = observer((props: Props) => {
             <span className="cursor-pointer">
               <EyeOffIcon className="w-4 h-auto text-amber-500" onClick={() => setShowNSFWContent(false)} />
             </span>
+          )}
+          {props.showVisibility && (
+            <Tooltip title={t(`memo.visibility.${convertVisibilityToString(memo.visibility).toLowerCase()}` as any)} placement="top">
+              <span className="flex justify-center items-center hover:opacity-70">
+                <VisibilityIcon visibility={memo.visibility} />
+              </span>
+            </Tooltip>
           )}
           <MemoActionMenu className="-ml-1" memo={memo} readonly={readonly} onEdit={() => setShowEditor(true)} />
         </div>
