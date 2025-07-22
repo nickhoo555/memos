@@ -117,7 +117,7 @@ const ShareAsImageDialog: React.FC<Props> = observer(({ destroy, memo }: Props) 
       await snapdom.download(cardRef.current, {
         format: 'png',
         filename: `memo-share-${timestamp}`,
-        backgroundColor: '#1e293b', // 设置背景色为卡片的背景色
+        backgroundColor: 'transparent', // 设置背景色为卡片的背景色
       });
 
       toast.success("图片已保存");
@@ -148,9 +148,10 @@ const ShareAsImageDialog: React.FC<Props> = observer(({ destroy, memo }: Props) 
         {/* 卡片预览区域 */}
         <div className="p-6">
           <div className="flex justify-center mb-6">
-            <div
-              ref={cardRef}
-              className="rounded-3xl shadow-lg"
+            <div className="p-2 "  ref={cardRef}>
+              <div
+              
+              className="shadow-lg rounded-3xl"
               style={{
                 width: `${Math.min(Math.max(Math.sqrt(formattedContent.length) * 25 + 350, MIN_CARD_WIDTH), MAX_CARD_WIDTH)}px`,
                 padding: `${CARD_PADDING * 1.5}px`,
@@ -228,6 +229,7 @@ const ShareAsImageDialog: React.FC<Props> = observer(({ destroy, memo }: Props) 
                   </div>
                 )}
               </div>
+            </div>
             </div>
           </div>
 
