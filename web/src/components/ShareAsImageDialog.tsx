@@ -59,12 +59,25 @@ const ShareAsImageDialog: React.FC<Props> = observer(({ destroy, memo }: Props) 
     }).format(date);
   };
 
+  // 提取memo中的图片
+  const extractImages = (content: string): string[] => {
+    const imageRegex = /!\[.*?\]\((.*?)\)/g;
+    const images: string[] = [];
+    let match;
+    
+    while ((match = imageRegex.exec(content)) !== null) {
+      images.push(match[1]);
+    }
+    
+    return images;
+  };
+
   // 处理memo内容，智能截断并去除复杂格式
   const formatMemoContent = (content: string) => {
     // 移除复杂的markdown语法，保留基本格式
     let formatted = content
       .replace(/```[\s\S]*?```/g, "[代码块]") // 移除代码块
-      .replace(/!\[.*?\]\(.*?\)/g, "[图片]") // 移除图片
+      .replace(/!\[.*?\]\(.*?\)/g, "") // 移除图片markdown，图片将单独处理
       .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") // 移除链接，保留文本
       .replace(/#{1,6}\s/g, "") // 移除标题标记
       .replace(/\*\*(.*?)\*\*/g, "$1") // 移除粗体标记
@@ -130,9 +143,8 @@ const ShareAsImageDialog: React.FC<Props> = observer(({ destroy, memo }: Props) 
   }, [memo]);
 
   const formattedContent = formatMemoContent(memo.content);
+  const memoImages = extractImages(memo.content);
 
-  // 检测暗色模式
-  const isDarkMode = document.documentElement.classList.contains('dark');
 
   return (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/50">
@@ -194,6 +206,58 @@ const ShareAsImageDialog: React.FC<Props> = observer(({ destroy, memo }: Props) 
                 >
                   {formattedContent}
                 </div>
+                
+                {/* 图片展示区域 */}
+                {memoImages.length > 0 && (
+                  <div className="mt-6 px-2">
+                    <div className="grid gap-3" style={{
+                      gridTemplateColumns: memoImages.length === 1 ? '1fr' : 
+                                           memoImages.length === 2 ? 'repeat(2, 1fr)' : 
+                                           'repeat(3, 1fr)'
+                    }}>
+                      {memoImages.slice(0, 6).map((imageUrl, index) => (
+                        <div
+                          key={index}
+                          className="overflow-hidden"
+                          style={{
+                            borderRadius: '12px',
+                            maxHeight: memoImages.length === 1 ? '300px' : '150px',
+                            backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                          }}
+                        >
+                          <img
+                            src={imageUrl}
+                            alt={`memo image ${index + 1}`}
+                            style={{
+                              width: '100%',
+                              height: '100%',
+                              objectFit: 'cover',
+                              borderRadius: '12px',
+                            }}
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.style.display = 'none';
+                            }}
+                          />
+                        </div>
+                      ))}
+                      {memoImages.length > 6 && (
+                        <div
+                          className="flex items-center justify-center"
+                          style={{
+                            borderRadius: '12px',
+                            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                            color: 'rgba(255, 255, 255, 0.7)',
+                            fontSize: '14px',
+                            minHeight: '150px',
+                          }}
+                        >
+                          +{memoImages.length - 6} 张图片
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* 底部 - 标识和二维码 */}
